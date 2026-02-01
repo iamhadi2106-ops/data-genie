@@ -277,6 +277,7 @@ def explain_result(llm, question, sql, result):
     system = SystemMessage(
         content=(
             "Explain the result in simple, friendly language.\n"
+            "CRITICAL: Always respond in the SAME language the user used to ask the question (e.g., if asked in Spanish, answer in Spanish).\n"
             "If there was an error, explain it gently.\n"
             "End with one playful DataGenie line."
         )
@@ -315,46 +316,34 @@ def main():
             "Upload Data Source",
             type=["csv", "db", "sqlite", "xlsx", "xls", "tsv", "txt", "py"]
         )
-        use_smart = st.checkbox("Use smarter (slower) model")
-        
-        st.header("🔑 API Key")
-        key_input = st.text_input(
-            "Enter Groq API Key",
-            type="password",
-            placeholder="gsk_...",
-            help="Get it from console.groq.com"
-        )
-        env_key = (os.getenv("GROQ_API_KEY") or "").strip()
-        if env_key:
-            env_masked = f"{env_key[:7]}...{env_key[-4:]}" if len(env_key) > 10 else "****"
-            st.success(f"✅ Found key in `.env`: `{env_masked}`")
-        else:
-            st.warning("⚠️ No `GROQ_API_KEY` found in `.env` file.")
+        with st.expander("🛠️ Advanced Settings"):
+            key_input = st.text_input(
+                "Override Groq API Key",
+                type="password",
+                placeholder="gsk_...",
+                help="Leave blank to use the system default."
+            )
+            use_smart = st.checkbox("Use smarter (slower) model")
+            
+            final_key = (key_input or os.getenv("GROQ_API_KEY") or "").strip()
+            if final_key:
+                masked = f"{final_key[:7]}...{final_key[-4:]}" if len(final_key) > 10 else "****"
+                st.caption(f"Active Key: `{masked}`")
+            
+            st.link_button("🔑 Get New Key", "https://console.groq.com/keys")
 
-        if key_input:
-            st.info("Using manually entered API Key.")
-            final_key = key_input.strip()
-        else:
-            final_key = env_key
-
-        # Masked key display for verification of what is actually being used
-        if final_key:
-            masked = f"{final_key[:7]}...{final_key[-4:]}" if len(final_key) > 10 else "****"
-            st.caption(f"Active Key: `{masked}`")
-            st.link_button("🔑 Get Fresh Key", "https://console.groq.com/keys")
-        
         model_name = MODEL_SMART if use_smart else MODEL_FAST
 
-        if st.button("🧪 Test API Connection"):
+        if st.button("🧪 Test AI Connection"):
             if not final_key:
-                st.error("No API key provided to test.")
+                st.error("No API key found. Please check your .env file.")
             else:
                 with st.spinner("Testing..."):
                     if test_api_key(final_key, model_name):
-                        st.success("✅ Connection Successful!")
+                        st.success("✅ AI is Online!")
                     else:
                         st.error("❌ Connection Failed.")
-                        with st.expander("View Error Details"):
+                        with st.expander("Show Technical Error"):
                             st.code(st.session_state.get("last_api_error", "Unknown error"))
 
     if not uploaded:

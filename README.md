@@ -12,7 +12,7 @@ DataGenie is a high-performance, AI-powered SQL assistant that transforms natura
 - **🧠 Natural Language to SQL**: Powered by **Groq** (Llama 3.3/3.1) for lightning-fast inference.
 - **👀 Data Preview**: Instant raw data previews to verify parsing integrity.
 - **🔧 Expert Diagnostics**: Built-in API connection tester and schema visualizer.
-- **🎤 Roman Urdu Support**: Capable of understanding and responding to localized queries.
+- **🌍 Full Multilingual Support**: Capable of understanding and responding in any language (English, Spanish, Hindi, Urdu, Arabic, and more).
 
 ## 🚀 Getting Started
 
